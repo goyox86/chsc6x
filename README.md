@@ -35,6 +35,10 @@ loop {
 The controller now and then does not answer, or stops in the middle of its report. Keep
 the last state when `read_touch()` returns an error, and read again.
 
+It can also hold SDA low between reads. An I²C implementation without a timeout may then
+block until the controller lets go. Set a timeout, or check that SDA is high before a read.
+Clock pulses on SCL make the controller let go sooner.
+
 Its INT line goes low when there is something new to read.
 
 ## License

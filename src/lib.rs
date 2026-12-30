@@ -17,6 +17,13 @@
 //! }
 //! ```
 //!
+//! ## Held bus
+//!
+//! The controller can hold SDA low between reads. An I²C implementation without a
+//! timeout may then block until the controller lets go. Set a timeout, or check
+//! that SDA is high before a read. Clock pulses on SCL make the controller let go
+//! sooner.
+//!
 //! ## Report
 //!
 //! | Byte | Meaning                                                              |
