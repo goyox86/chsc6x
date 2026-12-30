@@ -2,14 +2,13 @@
 edition = "2024"
 name = "chsc6x"
 version = "0.1.0"
-description = "A Rust driver for the Chipsemi CHSC6X capacitive touch controller"
+description = "A Rust driver for the Chipsemi CHSC6X capacitive touch controllers"
 license = "MIT OR Apache-2.0"
 keywords = ["embedded", "driver", "touch", "chsc6x", "no_std"]
-categories = ["embedded", "no-std"]
+categories = ["embedded", "hardware-support", "no-std"]
 repository = "https://github.com/goyox86/chsc6x"
-homepage = "https://github.com/goyox86/chsc6x"
 readme = "README.md"
-exclude = ["Cargo.lock", ".gitignore"]
+exclude = ["Cargo.lock", ".gitignore", "/.github", "/RELEASING.md"]
 
 [dependencies]
 embedded-hal = "1.0.0"
