@@ -1,42 +1,42 @@
 # chsc6x
 
-A `no_std` Rust driver for the **Chipsemi CHSC6X** capacitive single-touch
-controller.
+A `no_std` driver for the Chipsemi CHSC6X capacitive single-touch controllers.
 
-The CHSC6X is found on 1.28″ round LCD modules including the **Seeed Studio
-Round Display for XIAO** and similar designs that pair a GC9A01 panel with
-a tiny capacitive touch overlay.
+## Features
 
-## Protocol
+- Works over any I²C bus, through `embedded-hal` 1.0.
+- Reads the position of the touch.
+- Rejects reports that the controller did not finish sending.
+- No allocation, and no dependency but `embedded-hal`.
 
-The driver speaks the simple 5-byte register protocol used by Zephyr's
-`chipsemi,chsc6x` input driver: a single I²C burst read at sub-address
-`0x00` returns `[is_pressed, _, x, _, y]` with 8-bit coordinates that
-exactly cover a 240×240 panel.
-
-The CHSC6540 sibling (12-bit, 7-byte report) is **not** supported — its
-layout differs.
+The CHSC6540 has a different report and is not supported.
 
 ## Usage
+
+```toml
+[dependencies]
+chsc6x = "0.1"
+```
 
 ```rust,ignore
 use chsc6x::{Chsc6x, DEFAULT_ADDR};
 
 let mut touch = Chsc6x::new(i2c, DEFAULT_ADDR); // 0x2E
 
-if let Some(point) = touch.read_touch()? {
-    log::info!("touch at ({}, {})", point.x, point.y);
+loop {
+    match touch.read_touch() {
+        Ok(Some(point)) => pressed_at(point.x, point.y),
+        Ok(None) => released(),
+        Err(_) => {} // nothing new, poll again
+    }
 }
 ```
 
-The driver is stateless — `read_touch()` returns the current state. Press /
-move / release transitions are the caller's responsibility (track
-`was_pressed` and the previous point between polls).
+The controller now and then does not answer, or stops in the middle of its report. Keep
+the last state when `read_touch()` returns an error, and read again.
 
-For low-power use, the CHSC6X has an active-low INT pin that asserts when
-new touch data is available — gate `read_touch()` on a falling-edge
-interrupt instead of polling.
+Its INT line goes low when there is something new to read.
 
 ## License
 
-MIT OR Apache-2.0.
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
